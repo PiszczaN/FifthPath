@@ -89,8 +89,8 @@ func TestPitchClassDirection(t *testing.T) {
 }
 
 // Direction and Angle must agree: the direction of every pitch class
-// points at its angle
-func TestPitchClassDirectionPointAsItsAngle(t *testing.T) {
+// points at its angle.
+func TestPitchClassDirectionPointAtItsAngle(t *testing.T) {
 	for p := C; p <= B; p++ {
 		assertNear(t, p.String(), p.Direction().Angle(), p.Angle(), tolerance)
 	}

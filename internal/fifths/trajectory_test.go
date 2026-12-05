@@ -27,7 +27,7 @@ var table1 = [][NumPitchClasses]int{
 	{0, 0, 1, 0, 0, 0, 0, 3, 0, 0, 0, 1},
 }
 
-// The golden test: our trajectory of Table 1 must give the number that
+// The golden test: our trajectory of Table 1 must give the numbers that
 // the paper prints, rounded the way the paper rounds them.
 func TestTrajectoryOfTable1(t *testing.T) {
 	tr := NewTrajectory(table1)
