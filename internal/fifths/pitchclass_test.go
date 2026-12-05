@@ -1,6 +1,9 @@
 package fifths
 
-import "testing"
+import (
+	"math"
+	"testing"
+)
 
 // Every pitch class sits where the paper puts it: C at the top (90 degrees),
 // then one fifth every 30 degrees clockwise.
@@ -61,5 +64,26 @@ func TestPitchClassValid(t *testing.T) {
 func TestPitchClassStringOutOfRange(t *testing.T) {
 	if got, want := PitchClass(12).String(), "PitchClass(12)"; got != want {
 		t.Errorf("String() = %q, want %q", got, want)
+	}
+}
+
+func TestPitchClassDirection(t *testing.T) {
+	sin60 := math.Sqrt(3) / 2
+	tests := []struct {
+		pc   PitchClass
+		want Vector
+	}{
+		{C, Vector{X: 0, Y: 1}},
+		{G, Vector{X: 0.5, Y: sin60}},
+		{A, Vector{X: 1, Y: 0}},
+		{Gb, Vector{X: 0, Y: -1}},
+		{Eb, Vector{X: -1, Y: 0}},
+		{F, Vector{X: -0.5, Y: sin60}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.pc.String(), func(t *testing.T) {
+			assertVector(t, tt.pc.Direction(), tt.want)
+		})
 	}
 }

@@ -1,13 +1,16 @@
 package fifths
 
-import "fmt"
+import (
+	"fmt"
+	"math"
+)
 
 // PitchClass is a note without its octave, in chromatic order: C is 0,
 // D-flat is 1 and so on up to B, which is 11. A MIDI note number modulo 12
 // is its pitch class.
 type PitchClass int
 
-// The twelve pitch classes. Black keys take their flat names;
+// The twelve pitch classes. Black keys take their flat names.
 const (
 	C PitchClass = iota
 	Db
@@ -54,6 +57,13 @@ func (p PitchClass) Position() int {
 // range (-180, 180]: C is at 90, G at 60, A at 0 and F at 120.
 func (p PitchClass) Angle() float64 {
 	return wrapDegrees(topAngle - stepAngle*float64(p.Position()))
+}
+
+// Direction returns the vector of length 1 that points from the center of
+// the circle of fifths toward p.
+func (p PitchClass) Direction() Vector {
+	sin, cos := math.Sincos(radians(p.Angle()))
+	return Vector{X: cos, Y: sin}
 }
 
 // String returns the name of p
