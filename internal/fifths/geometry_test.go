@@ -1,0 +1,56 @@
+package fifths
+
+import (
+	"math"
+	"testing"
+)
+
+// tolerance is how far apart two numbers may be and still count as equal.
+// Sines and cosines in float64 are off by about 1e-16, so 1e-9 is plenty.
+const tolerance = 1e-9
+
+// assertVector reports an error when got and want differ by more than
+// tolerance in X or in Y
+func assertVector(t *testing.T, got, want Vector) {
+	t.Helper()
+	if math.Abs(got.X-want.X) > tolerance || math.Abs(got.Y-want.Y) > tolerance {
+		t.Errorf("got %+v, want %+v", got, want)
+	}
+}
+
+func TestWrapDegrees(t *testing.T) {
+	tests := []struct {
+		in, want float64
+	}{
+		{0, 0},
+		{90, 90},
+		{180, 180},
+		{-180, 180},
+		{190, -170},
+		{-190, 170},
+		{360, 0},
+		{-270, 90},
+		{540, 180},
+	}
+	for _, tt := range tests {
+		if got := wrapDegrees(tt.in); got != tt.want {
+			t.Errorf("wrapDegrees(%v) = %v, want %v", tt.in, got, tt.want)
+		}
+	}
+}
+
+func TestVectorAddAndScale(t *testing.T) {
+	v := Vector{X: 1, Y: 2}
+
+	got := v.Add(Vector{X: 3, Y: -1})
+	want := Vector{X: 4, Y: 1}
+	if got != want {
+		t.Errorf("Add = %+v, want %+v", got, want)
+	}
+
+	got = v.Scale(0.5)
+	want = Vector{X: 0.5, Y: 1}
+	if got != want {
+		t.Errorf("Scale = %+v, want %+v", got, want)
+	}
+}
