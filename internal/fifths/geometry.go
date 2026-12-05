@@ -22,6 +22,11 @@ func radians(deg float64) float64 {
 	return deg * math.Pi / 180
 }
 
+// degrees converts an angle from radians to degrees.
+func degrees(rad float64) float64 {
+	return rad * 180 / math.Pi
+}
+
 // Vector is an arrow on the plane of the circle of fifths, which has its
 // center at the origin. A point is the vector that leads to it.
 type Vector struct {
@@ -36,4 +41,11 @@ func (v Vector) Add(w Vector) Vector {
 // Scale returns v stretched k times.
 func (v Vector) Scale(k float64) Vector {
 	return Vector{X: v.X * k, Y: v.Y * k}
+}
+
+// Angle returns the direction of v in degrees, in the range (-180, 180].
+// For the center of a trajectory, the paper calls it phi_c (eq. 2). The
+// zero vector points nowhere; its angle is 0.
+func (v Vector) Angle() float64 {
+	return wrapDegrees(degrees(math.Atan2(v.Y, v.X)))
 }
