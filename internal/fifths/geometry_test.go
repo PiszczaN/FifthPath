@@ -18,6 +18,14 @@ func assertVector(t *testing.T, got, want Vector) {
 	}
 }
 
+// assertNear reports an error when got differs from want by more than tol.
+func assertNear(t *testing.T, name string, got, want, tol float64) {
+	t.Helper()
+	if math.Abs(got-want) > tol {
+		t.Errorf("%s = %v, want %v (within %v)", name, got, want, tol)
+	}
+}
+
 func TestWrapDegrees(t *testing.T) {
 	tests := []struct {
 		in, want float64
@@ -52,5 +60,25 @@ func TestVectorAddAndScale(t *testing.T) {
 	want = Vector{X: 0.5, Y: 1}
 	if got != want {
 		t.Errorf("Scale = %+v, want %+v", got, want)
+	}
+}
+
+func TestVectorAngle(t *testing.T) {
+	tests := []struct {
+		v    Vector
+		want float64
+	}{
+		{Vector{X: 1, Y: 0}, 0},
+		{Vector{X: 1, Y: 1}, 45},
+		{Vector{X: 0, Y: 1}, 90},
+		{Vector{X: -1, Y: 0}, 180},
+		{Vector{X: 0, Y: -2}, -90},
+		{Vector{}, 0},
+	}
+
+	for _, tt := range tests {
+		if got := tt.v.Angle(); math.Abs(got-tt.want) > tolerance {
+			t.Errorf("%+v.Angle() = %v, want %v", tt.v, got, tt.want)
+		}
 	}
 }
