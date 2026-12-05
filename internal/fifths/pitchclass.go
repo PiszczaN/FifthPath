@@ -66,7 +66,7 @@ func (p PitchClass) Direction() Vector {
 	return Vector{X: cos, Y: sin}
 }
 
-// String returns the name of p
+// String returns the name of p.
 func (p PitchClass) String() string {
 	if !p.Valid() {
 		return fmt.Sprintf("PitchClass(%d)", int(p))

@@ -6,7 +6,7 @@ type Trajectory []Vector
 
 // NewTrajectory returns the trajectory of successive windows, each given
 // by its counts of the twelve pitch classes. A window without notes has no
-// signature, so it add no point.
+// signature, so it adds no point.
 func NewTrajectory(windows [][NumPitchClasses]int) Trajectory {
 	var tr Trajectory
 	for _, counts := range windows {
