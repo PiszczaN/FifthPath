@@ -53,6 +53,16 @@ func (p PitchClass) Position() int {
 	return int(p) * 7 % NumPitchClasses
 }
 
+// atPosition returns the pitch class that lies pos fifths clockwise from C:
+// the inverse of Position. Positions repeat every twelve fifths, so any
+// integer works, negative ones to.
+func atPosition(pos int) PitchClass {
+	// In Go, -1 % 12 is -1: the remainder keeps the sign of the left
+	// operand. Adding 12 before the second % brings any pos into 0..11.
+	pos = (pos%NumPitchClasses + NumPitchClasses) % NumPitchClasses
+	return PitchClass(pos * 7 % NumPitchClasses)
+}
+
 // Angle returns the angle of p on the circle of fifths in degrees, in the
 // range (-180, 180]: C is at 90, G at 60, A at 0 and F at 120.
 func (p PitchClass) Angle() float64 {

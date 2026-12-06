@@ -95,3 +95,26 @@ func TestPitchClassDirectionPointAtItsAngle(t *testing.T) {
 		assertNear(t, p.String(), p.Direction().Angle(), p.Angle(), tolerance)
 	}
 }
+
+func TestAtPosition(t *testing.T) {
+	for p := C; p <= B; p++ {
+		if got := atPosition(p.Position()); got != p {
+			t.Errorf("atPosition(%d) = %v, want %v", p.Position(), got, p)
+		}
+	}
+	// Position repeat every twelve fifths, in both directions.
+	tests := []struct {
+		pos  int
+		want PitchClass
+	}{
+		{-1, F},
+		{-12, C},
+		{12, C},
+		{25, G},
+	}
+	for _, tt := range tests {
+		if got := atPosition(tt.pos); got != tt.want {
+			t.Errorf("atPosition(%d) = %v, want %v", tt.pos, got, tt.want)
+		}
+	}
+}
