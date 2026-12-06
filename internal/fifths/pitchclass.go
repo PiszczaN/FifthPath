@@ -55,7 +55,7 @@ func (p PitchClass) Position() int {
 
 // atPosition returns the pitch class that lies pos fifths clockwise from C:
 // the inverse of Position. Positions repeat every twelve fifths, so any
-// integer works, negative ones to.
+// integer works, negative ones too.
 func atPosition(pos int) PitchClass {
 	// In Go, -1 % 12 is -1: the remainder keeps the sign of the left
 	// operand. Adding 12 before the second % brings any pos into 0..11.

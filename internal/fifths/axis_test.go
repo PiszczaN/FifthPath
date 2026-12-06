@@ -21,7 +21,7 @@ func TestMainAxis(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			got, ok := MainAxis(tt.counts)
 			if !ok {
-				t.Errorf("MainAxis reported no notes")
+				t.Fatal("MainAxis reported no notes")
 			}
 			if got.Head != tt.head {
 				t.Errorf("head = %v, want %v", got.Head, tt.head)
