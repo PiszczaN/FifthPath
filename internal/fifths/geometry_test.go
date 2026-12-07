@@ -82,3 +82,9 @@ func TestVectorAngle(t *testing.T) {
 		}
 	}
 }
+
+func TestVectorLen(t *testing.T) {
+	if got := (Vector{3, -4}).Len(); got != 5 {
+		t.Errorf("Len() = %v, want 5", got)
+	}
+}
