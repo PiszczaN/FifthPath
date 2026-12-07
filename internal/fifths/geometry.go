@@ -49,3 +49,8 @@ func (v Vector) Scale(k float64) Vector {
 func (v Vector) Angle() float64 {
 	return wrapDegrees(degrees(math.Atan2(v.Y, v.X)))
 }
+
+// Len returns the length of v.
+func (v Vector) Len() float64 {
+	return math.Hypot(v.X, v.Y)
+}
