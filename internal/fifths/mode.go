@@ -3,7 +3,7 @@ package fifths
 import "fmt"
 
 // Mode is a tonal mode as the paper's indicator T gives it (eq. 7). The
-// zero value is Undecided
+// zero value is Undecided.
 type Mode int
 
 // The three values of T.

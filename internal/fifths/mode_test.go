@@ -19,6 +19,13 @@ func TestModeString(t *testing.T) {
 	}
 }
 
+func TestCoefficientsSum(t *testing.T) {
+	c := Coefficients{First: 1, Last: -0.5, Center: 0.25, Quadrants: -0.125}
+	if got := c.Sum(); got != 0.625 {
+		t.Errorf("Sum() = %v, want 0.625", got)
+	}
+}
+
 func TestCoefficientsMode(t *testing.T) {
 	tests := []struct {
 		name string
