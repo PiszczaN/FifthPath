@@ -15,7 +15,14 @@ func (k KeyPair) alpha(p Vector) float64 {
 	if p.Len() < epsilon {
 		return 0
 	}
-	return wrapDegrees(p.Angle() - k.ModeAxis().Angle())
+	a := wrapDegrees(p.Angle() - k.ModeAxis().Angle())
+	// A point opposite the mode axis lies at 180, but rounding can put it
+	// just above -180, the other end of the range. The two ends give
+	// opposite coefficients, so such a point goes back to 180.
+	if a < -180+epsilon {
+		return 180
+	}
+	return a
 }
 
 // quadrantCounts returns how many points of tr lie in the major quadrant

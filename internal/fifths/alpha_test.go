@@ -56,3 +56,20 @@ func TestQuadrantCountsOfTable1(t *testing.T) {
 		t.Errorf("quadrantCounts() = %d, %d; want 5, 9", major, minor)
 	}
 }
+
+// The mode axis of C/a points at D, so its far end is at Ab. Points there
+// get 180, the end of the range, however the rounding goes.
+func TestAlphaOppositeTheModeAxis(t *testing.T) {
+	ca := KeyPair{Major: C}
+	tests := []struct {
+		name   string
+		counts [NumPitchClasses]int
+	}{
+		{"Ab", [NumPitchClasses]int{Ab: 1}},
+		{"Db and Eb", [NumPitchClasses]int{Db: 1, Eb: 1}},
+		{"Gb and Bb", [NumPitchClasses]int{Gb: 1, Bb: 1}},
+	}
+	for _, tt := range tests {
+		assertNear(t, tt.name, ca.alpha(pointOf(t, tt.counts)), 180, tolerance)
+	}
+}
