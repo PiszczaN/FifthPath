@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.2.0](https://github.com/PiszczaN/FifthPath/compare/v0.1.0...v0.2.0) (2026-12-10)
+
+
+### Features
+
+* **fifths:** build a trajectory and its center ([d98a7e4](https://github.com/PiszczaN/FifthPath/commit/d98a7e4dca4e9c39699bbac88852552463fca567))
+* **fifths:** compute the four mode coefficients ([b7c7a2e](https://github.com/PiszczaN/FifthPath/commit/b7c7a2eeaec87f418cefacb6d37478302d9a8d82))
+* **fifths:** compute the signature of fifths of a window ([8392fd1](https://github.com/PiszczaN/FifthPath/commit/8392fd1fcd1c17c1bd38f9ab177cabc7b9dc5d20))
+* **fifths:** decide the mode from the coefficients ([7790b87](https://github.com/PiszczaN/FifthPath/commit/7790b87f6cb57e943e65b7b65f1ce6d94b08dfcf))
+* **fifths:** find the main directed axis and the key pair ([6ef2c82](https://github.com/PiszczaN/FifthPath/commit/6ef2c8207a995aae4e15094f1fe25c6951b09fbd))
+* **fifths:** measure angles from the mode axis and count quadrants ([34fed6a](https://github.com/PiszczaN/FifthPath/commit/34fed6a1b80ff57cc7ac50ad021291a887d3349d))
+* **fifths:** model pitch classes on the circle of fifths ([73fc00f](https://github.com/PiszczaN/FifthPath/commit/73fc00f69c7cac4548707fcb9ea91840a1f718d8))
+
+
+### Tests
+
+* **fifths:** check the sum of the four coefficients ([aeaf08e](https://github.com/PiszczaN/FifthPath/commit/aeaf08ea0bdb8a31e19683fe1c0f491b31cf8919))
+* **fifths:** prove transposition invariance across all twelve keys ([23c28d8](https://github.com/PiszczaN/FifthPath/commit/23c28d820f184f27a49de1e017c1e7a801ef13fd))
+* **fifths:** stop a case without an axis and fix typos ([0ed1f6b](https://github.com/PiszczaN/FifthPath/commit/0ed1f6bf67855b9a5be52b2016f1a70c9570e7e8))
+
+
+### Build System
+
+* **deps-dev:** bump the frontend group in /frontend with 8 updates ([a4c9e72](https://github.com/PiszczaN/FifthPath/commit/a4c9e72e724c0e60d5d8fcdb31127eb68e8adc14))
+
 ## 0.1.0 (2026-11-28)
 
 
