@@ -30,16 +30,21 @@ func TestMainAxis(t *testing.T) {
 	}
 }
 
+// totals returns the counts of all windows added up.
+func totals(windows [][NumPitchClasses]int) [NumPitchClasses]int {
+	var sum [NumPitchClasses]int
+	for _, window := range windows {
+		for p, n := range window {
+			sum[p] += n
+		}
+	}
+	return sum
+}
+
 // The paper, Fig. 4: the whole excerpt of Table 1 has the same axis as
 // its first chord. Here the counts of all its windows are added up.
 func TestMainAxisOfTable1(t *testing.T) {
-	var totals [NumPitchClasses]int
-	for _, window := range table1 {
-		for p, n := range window {
-			totals[p] += n
-		}
-	}
-	got, ok := MainAxis(totals)
+	got, ok := MainAxis(totals(table1))
 	if !ok || got.Head != Ab {
 		t.Errorf("MainAxis() = %v, %v; want head Ab", got, ok)
 	}
