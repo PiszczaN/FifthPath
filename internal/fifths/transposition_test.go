@@ -33,7 +33,7 @@ func TestTranspositionInvariance(t *testing.T) {
 			k := axis.KeyPair()
 			wantMajor := (Eb + PitchClass(semitones)) % NumPitchClasses
 			if k.Major != wantMajor {
-				t.Fatalf("key pair %v%v, want major %v", k.Major, k.Minor(), wantMajor)
+				t.Fatalf("key pair %v/%v, want major %v", k.Major, k.Minor(), wantMajor)
 			}
 			got, _ := NewTrajectory(windows).Coefficients(k)
 			assertNear(t, "First", got.First, want.First, tolerance)
