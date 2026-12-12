@@ -7,11 +7,11 @@ import (
 	"github.com/PiszczaN/FifthPath/internal/fifths"
 )
 
-// NoteValue is a length in musical time, counted in eight notes: a
+// NoteValue is a length in musical time, counted in eighth notes: a
 // quarter note is 2 of them and a whole note 8.
 type NoteValue int
 
-// The note values that the analysis offers as a window lengths.
+// The note values that the analysis offers as window lengths.
 const (
 	Eighth         NoteValue = 1
 	Quarter        NoteValue = 2
