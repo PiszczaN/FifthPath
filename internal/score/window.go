@@ -21,9 +21,18 @@ const (
 	QuadrupleWhole NoteValue = 32
 )
 
+// MaxWindows is the largest number of windows that Windows cuts a score
+// into: eighth-note windows for over 36 hours at 60 quarter notes per
+// minute. It stops a broken or hostile file from asking for gigabytes.
+const MaxWindows = 1 << 18
+
 // ErrInvalidWindowLength is the error that Windows wraps when the window
 // length is not positive.
 var ErrInvalidWindowLength = errors.New("invalid window length")
+
+// ErrTooManyWindows is the error that Windows wraps when the score needs
+// more than MaxWindows windows of the given length.
+var ErrTooManyWindows = errors.New("too many windows")
 
 // Windows cuts s into consecutive windows of the given length, starting at
 // tick 0, and returns for each window how many notes of each pitch class
@@ -42,7 +51,11 @@ func (s Score) Windows(length NoteValue) ([][fifths.NumPitchClasses]int, error) 
 	for _, n := range s.notes {
 		end = max(end, n.End)
 	}
-	windows := make([][fifths.NumPitchClasses]int, (2*end+size-1)/size)
+	count := (2*end + size - 1) / size
+	if count > MaxWindows {
+		return nil, fmt.Errorf("%w: %d, at most %d", ErrTooManyWindows, count, MaxWindows)
+	}
+	windows := make([][fifths.NumPitchClasses]int, count)
 	for _, n := range s.notes {
 		first := 2 * n.Start / size
 		last := (2*n.End - 1) / size

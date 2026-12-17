@@ -97,3 +97,27 @@ func TestWindowsRejectsAnInvalidLength(t *testing.T) {
 		}
 	}
 }
+
+func TestWindowsLimit(t *testing.T) {
+	tests := []struct {
+		name string
+		end  Tick
+		want error
+	}{
+		{"as many as allowed", MaxWindows, nil},
+		{"one too many", MaxWindows + 1, ErrTooManyWindows},
+		{"a billion ticks", 1 << 30, ErrTooManyWindows},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// At resolution 2, an eighth-note window is one tick long.
+			s, err := New(2, []Note{{Pitch: 60, Start: 0, End: tt.end}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := s.Windows(Eighth); !errors.Is(err, tt.want) {
+				t.Errorf("Windows() error = %v, want %v", err, tt.want)
+			}
+		})
+	}
+}
