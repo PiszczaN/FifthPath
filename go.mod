@@ -4,7 +4,10 @@ go 1.27.0
 
 toolchain go1.27.4
 
-require github.com/wailsapp/wails/v3 v3.1.0
+require (
+	github.com/wailsapp/wails/v3 v3.1.0
+	gitlab.com/gomidi/midi/v2 v2.3.24
+)
 
 require (
 	github.com/coder/websocket v1.8.14 // indirect

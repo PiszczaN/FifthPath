@@ -35,9 +35,12 @@ words:
   # Repositories and packages
   - evilmartians
   - fifthpath
+  - gomidi
   - libwebkitgtk
   - wailsapp
   - wailsio
+  # MIDI
+  - SMPTE
   # Go linters and tools
   - errorlint
   - gofmt
