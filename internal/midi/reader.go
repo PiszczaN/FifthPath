@@ -27,7 +27,7 @@ const (
 )
 
 // drumChannel is MIDI channel 10, counted from 0. In General MIDI its keys
-// choose drums, not pitches
+// choose drums, not pitches.
 const drumChannel = 9
 
 // Read reads a standard MIDI file from r and returns its notes as a score
@@ -63,7 +63,7 @@ type sounding struct {
 }
 
 // trackNotes pairs the starts and ends of the notes in one track. A key
-// struct again while it still sounds gives two notes, and its first
+// struck again while it still sounds gives two notes, and its first
 // release ends the earlier one. Notes that still sound at the end of the
 // track end there.
 func trackNotes(track smf.Track) []score.Note {
