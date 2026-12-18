@@ -97,19 +97,19 @@ func TestTrackNotes(t *testing.T) {
 }
 
 // file writes a standard MIDI file with the given time format and tracks.
-func file(t *testing.T, format smf.TimeFormat, tracks ...smf.Track) []byte {
-	t.Helper()
+func file(tb testing.TB, format smf.TimeFormat, tracks ...smf.Track) []byte {
+	tb.Helper()
 	s := smf.New()
 	s.TimeFormat = format
 	for _, track := range tracks {
 		track.Close(0)
 		if err := s.Add(track); err != nil {
-			t.Fatal(err)
+			tb.Fatal(err)
 		}
 	}
 	data, err := s.Bytes()
 	if err != nil {
-		t.Fatal(err)
+		tb.Fatal(err)
 	}
 	return data
 }
@@ -160,4 +160,70 @@ func TestReadRejects(t *testing.T) {
 			}
 		}
 	})
+}
+
+// FuzzRead feeds Read broken and hostile files. Read may refuse a file,
+// but it must not panic, and the windows of a score it accepts must fit
+// in memory or be refused with score.ErrTooManyWindows.
+func FuzzRead(f *testing.F) {
+	note := smf.Track{{Delta: 0, Message: on(0, 60)}, {Delta: q, Message: off(0, 60)}}
+	// At resolution 1 this note lasts over two million quarter notes.
+	long := smf.Track{{Delta: 0, Message: on(0, 60)}, {Delta: 1<<21 - 1, Message: off(0, 60)}}
+	f.Add(file(f, smf.MetricTicks(q), note, note))
+	f.Add(file(f, smf.MetricTicks(1), long))
+	f.Add(file(f, smf.SMPTE25(40), note))
+	f.Add([]byte("MThd"))
+	f.Fuzz(func(t *testing.T, data []byte) {
+		if longNumber(data) {
+			t.Skip("gomidi allocates any length a long number claims")
+		}
+		s, err := Read(bytes.NewReader(data))
+		if err != nil {
+			return
+		}
+		if _, err := s.Windows(score.Eighth); err != nil && !errors.Is(err, score.ErrTooManyWindows) {
+			t.Errorf("Windows() error = %v", err)
+		}
+	})
+}
+
+// longNumber reports whether data holds three bytes in a row with the
+// top bit set, the start of a variable-length number longer than three
+// bytes. gomidi v2.3.24 reads such a number without the four-byte limit
+// of the format and allocates the length it claims before it reads the
+// data: a 32-byte file asks for almost 4 GB. Shorter numbers claim less
+// than 2 MB.
+func longNumber(data []byte) bool {
+	run := 0
+	for _, b := range data {
+		if b&0x80 == 0 {
+			run = 0
+			continue
+		}
+		run++
+		if run == 3 {
+			return true
+		}
+	}
+	return false
+}
+
+func TestLongNumber(t *testing.T) {
+	tests := []struct {
+		name string
+		data []byte
+		want bool
+	}{
+		{"two bytes", []byte{0x83, 0x60}, false},
+		{"three bytes, the longest allowed", []byte{0xFF, 0xFF, 0x7F}, false},
+		{"four bytes", []byte{0x00, 0xFF, 0xFF, 0xFF, 0x7F}, true},
+		{"top bits apart", []byte{0x90, 0x3C, 0x80, 0x80, 0x00, 0xFF}, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := longNumber(tt.data); got != tt.want {
+				t.Errorf("longNumber(% X) = %v, want %v", tt.data, got, tt.want)
+			}
+		})
+	}
 }
