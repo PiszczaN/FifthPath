@@ -15,6 +15,8 @@ FifthPath implements the algorithm described in:
 
 A MIDI file is cut into short time windows. In each window the notes are reduced to twelve pitch classes, and their counts become vectors on the circle of fifths. The sum of those vectors is one point, and the points of successive windows form the trajectory of fifths. Where the trajectory starts, where it ends, where its center lies and how its points are split between the major and the minor quadrant decide the mode.
 
+The steps, the code that runs each one and the choices that the paper leaves open are described in [docs/algorithm.md](docs/algorithm.md).
+
 ## Development
 
 You need:
@@ -42,6 +44,8 @@ Then run these in the repository root:
 | `task build` | Builds the app for this platform into `bin/` |
 
 Words that cspell does not know, such as names of people and tools, go into `cspell.config.yaml`.
+
+How the code is split into packages is described in [docs/architecture](docs/architecture.md).
 
 The decisions behind the setup are recorded in [docs/adr](docs/adr/README.md).
 
