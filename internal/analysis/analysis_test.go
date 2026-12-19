@@ -17,7 +17,7 @@ const q = 480
 // Chopin's Prelude in C minor, Op. 28 No. 20, cut into quarter notes. Each
 // row counts the pitch classes C, Db, D, Eb, ... B of one window. The
 // tests of the package fifths use the same rows.
-// Source: the paper cited in doc.go, published under CC BY 4.0.
+// Source: the paper cited in the package fifths, published under CC BY 4.0.
 var table1 = [][fifths.NumPitchClasses]int{
 	{3, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 0},
 	{1, 0, 0, 1, 0, 2, 0, 0, 0, 0, 2, 0},
