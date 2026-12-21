@@ -3,7 +3,7 @@
 FifthPath tells whether a piece of music is in a major or a minor key by tracing its trajectory of fifths on the circle of fifths.
 
 > **Status:** early development. This is a ground-up rewrite of a tool written
-> for a master's thesis, and nothing is usable yet.
+> for a master's thesis, and the desktop app is not usable yet.
 
 ## The method
 
@@ -16,6 +16,16 @@ FifthPath implements the algorithm described in:
 A MIDI file is cut into short time windows. In each window the notes are reduced to twelve pitch classes, and their counts become vectors on the circle of fifths. The sum of those vectors is one point, and the points of successive windows form the trajectory of fifths. Where the trajectory starts, where it ends, where its center lies and how its points are split between the major and the minor quadrant decide the mode.
 
 The steps, the code that runs each one and the choices that the paper leaves open are described in [docs/algorithm.md](docs/algorithm.md).
+
+## Command line
+
+A command-line tool analyzes a MIDI file without the app. Run it from the repository root:
+
+```sh
+go run ./cmd/fifthpath-cli -window quarter path/to/piece.mid
+```
+
+With `-key Eb` it analyzes against the key pair Bb/c instead of finding the pair from the notes; `-h` lists the options.
 
 ## Development
 
@@ -45,7 +55,7 @@ Then run these in the repository root:
 
 Words that cspell does not know, such as names of people and tools, go into `cspell.config.yaml`.
 
-How the code is split into packages is described in [docs/architecture](docs/architecture.md).
+How the code is split into packages is described in [docs/architecture.md](docs/architecture.md).
 
 The decisions behind the setup are recorded in [docs/adr](docs/adr/README.md).
 
