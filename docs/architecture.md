@@ -20,6 +20,7 @@ flowchart LR
 
 An arrow means "imports".
 `fifths` imports none of the others, so its tests need nothing but the paper.
+The command-line tool in `cmd/fifthpath-cli` imports all four: it reads a file with `midi` and analyzes it with `analysis`.
 
 ## Reading MIDI files
 
