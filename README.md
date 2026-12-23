@@ -25,7 +25,7 @@ A command-line tool analyzes a MIDI file without the app. Run it from the reposi
 go run ./cmd/fifthpath-cli -window quarter path/to/piece.mid
 ```
 
-With `-key Eb` it analyzes against the key pair Bb/c instead of finding the pair from the notes; `-h` lists the options.
+With `-key Eb` it analyzes against the key pair Eb/c instead of finding the pair from the notes; `-h` lists the options.
 
 ## Development
 

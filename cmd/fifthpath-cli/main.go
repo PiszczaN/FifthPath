@@ -3,7 +3,7 @@
 //
 // Usage:
 //
-// fifthpath-cli [-window length] [-key tonic] file.mid
+//	fifthpath-cli [-window length] [-key tonic] file.mid
 package main
 
 import (
@@ -79,7 +79,7 @@ func printErr(stdErr io.Writer, msg any) {
 	_, _ = fmt.Fprintln(stdErr, msg)
 }
 
-// options turns the value of -window and -key into analysis options.
+// options turns the values of -window and -key into analysis options.
 func options(window, key string) (analysis.Options, error) {
 	length, ok := windowLengths[window]
 	if !ok {
