@@ -18,7 +18,8 @@ const maxNumberSize = 4
 // the last. It hands out pieces of the data it was given, so a length that
 // the file only claims never costs any memory.
 type cursor struct {
-	rest []byte // the bytes not read yet
+	rest    []byte // the bytes not read yet
+	running byte   // the status of the last channel message
 }
 
 // take returns the next n bytes and moves past them.
