@@ -41,6 +41,7 @@ words:
   - wailsio
   # MIDI
   - SMPTE
+  - sysex
   # Go linters and tools
   - errorlint
   - gofmt
