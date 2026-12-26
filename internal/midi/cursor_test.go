@@ -38,7 +38,7 @@ func TestCursorChunk(t *testing.T) {
 	for _, want := range []string{"MThd ab", "MTrk c"} {
 		kind, data, err := c.chunk()
 		if got := kind + " " + string(data); got != want || err != nil {
-			t.Errorf("chunk() = %q, %v, want %q, nil", kind, got, want)
+			t.Errorf("chunk() = %q, %v, want %q, nil", got, err, want)
 		}
 	}
 }
