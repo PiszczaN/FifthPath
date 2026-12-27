@@ -21,7 +21,7 @@ var ErrTimeCode = errors.New("time code timing is not supported")
 // ErrTooLarge is the error that Read returns for a file over 16 MB.
 var ErrTooLarge = errors.New("files over 16 MB are not supported")
 
-// maxFileSize is 16 MB, fat above any real piece. It keeps a wrong file,
+// maxFileSize is 16 MB, far above any real piece. It keeps a wrong file,
 // such as a film, out of memory.
 const maxFileSize = 16 << 20
 
