@@ -16,7 +16,7 @@ jobs:
     # the name is fixed per platform, so a runner upgrade keeps it.
     name: ${{ matrix.platform }}
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       # A failure on one system does not cancel the builds on the others.
       fail-fast: false
