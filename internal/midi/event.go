@@ -30,6 +30,18 @@ type event struct {
 	data   []byte // of a note: its key, then its velocity
 }
 
+// startsNote reports whether e starts a note. A note-on with velocity 0
+// ends one instead.
+func (e event) startsNote() bool {
+	return e.status&0xF0 == noteOn && e.data[1] > 0
+}
+
+// endsNote reports whether e ends a note.
+func (e event) endsNote() bool {
+	kind := e.status & 0xF0
+	return kind == noteOff || kind == noteOn && e.data[1] == 0
+}
+
 // event reads the next event of a track.
 func (c *cursor) event() (event, error) {
 	delta, err := c.number()

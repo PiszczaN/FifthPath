@@ -3,6 +3,7 @@ package midi
 import (
 	"bytes"
 	"errors"
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -14,8 +15,8 @@ import (
 	"github.com/PiszczaN/FifthPath/internal/score"
 )
 
-// q is a common resolution: 480 ticks per quarter note.
-const q = 480
+// q is a quarter note in the test files: 96 ticks, which is 60 in hex.
+const q = 96
 
 // on starts key on channel; off ends it.
 func on(channel, key uint8) smf.Message {
@@ -27,70 +28,63 @@ func off(channel, key uint8) smf.Message {
 }
 
 func TestTrackNotes(t *testing.T) {
+	// The events of a track are written as delta, status, key and velocity.
+	// FF 2F 00 is the end of a track.
 	tests := []struct {
-		name  string
-		track smf.Track
-		want  []score.Note
+		name, track string
+		want        []score.Note
 	}{
 		{
 			"a note",
-			smf.Track{{Delta: 0, Message: on(0, 60)}, {Delta: q, Message: off(0, 60)}},
+			"00 90 3C 40  60 80 3C 40",
 			[]score.Note{{Pitch: 60, Start: 0, End: q}},
 		},
 		{
 			"a note-on with velocity 0 ends a note",
-			smf.Track{
-				{Delta: 0, Message: on(0, 60)},
-				{Delta: q, Message: smf.Message(gomidi.NoteOn(0, 60, 0))},
-			},
+			"00 90 3C 01  60 90 3C 00  60 FF 2F 00",
 			[]score.Note{{Pitch: 60, Start: 0, End: q}},
 		},
 		{
 			"the drum channel is skipped",
-			smf.Track{{Delta: 0, Message: on(9, 36)}, {Delta: q, Message: off(9, 36)}},
+			"00 99 24 40  60 89 24 40",
 			nil,
 		},
 		{
 			"a note that ends where it starts is skipped",
-			smf.Track{{Delta: 0, Message: on(0, 60)}, {Delta: 0, Message: off(0, 60)}},
+			"00 90 3C 40  00 80 3C 40",
 			nil,
 		},
 		{
 			"an end without a start is skipped",
-			smf.Track{{Delta: q, Message: off(0, 60)}},
+			"60 80 3C 40",
 			nil,
 		},
 		{
 			"a key struck again sounds twice",
-			smf.Track{
-				{Delta: 0, Message: on(0, 60)},
-				{Delta: q, Message: on(0, 60)},
-				{Delta: q, Message: off(0, 60)},
-				{Delta: q, Message: off(0, 60)},
-			},
+			"00 90 3C 40  60 90 3C 40  60 80 3C 40  60 80 3C 40",
 			[]score.Note{{Pitch: 60, Start: 0, End: 2 * q}, {Pitch: 60, Start: q, End: 3 * q}},
 		},
 		{
+			"a short note inside a long one",
+			"00 90 3C 40  60 90 43 40  60 80 43 40  60 80 3C 40",
+			[]score.Note{{Pitch: 67, Start: q, End: 2 * q}, {Pitch: 60, Start: 0, End: 3 * q}},
+		},
+		{
 			"the same key on two channels",
-			smf.Track{
-				{Delta: 0, Message: on(0, 60)},
-				{Delta: q, Message: on(1, 60)},
-				{Delta: q, Message: off(1, 60)},
-				{Delta: q, Message: off(0, 60)},
-			},
+			"00 90 3C 40  60 91 3C 40  60 81 3C 40  60 80 3C 40",
 			[]score.Note{{Pitch: 60, Start: q, End: 2 * q}, {Pitch: 60, Start: 0, End: 3 * q}},
 		},
 		{
-			// A track read from a file ends with an end-of-track event.
 			"a note still sounding ends with its track",
-			smf.Track{{Delta: 0, Message: on(0, 60)}, {Delta: 2 * q, Message: smf.EOT}},
+			"00 90 3C 40  81 40 FF 2F 00",
 			[]score.Note{{Pitch: 60, Start: 0, End: 2 * q}},
 		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := trackNotes(tt.track); !slices.Equal(got, tt.want) {
-				t.Errorf("trackNotes() = %v, want %v", got, tt.want)
+			got, err := trackNotes(fromHex(t, tt.track))
+			if !slices.Equal(got, tt.want) || err != nil {
+				t.Errorf("trackNotes() = %v, %v, want %v, nil", got, err, tt.want)
 			}
 		})
 	}
@@ -162,6 +156,54 @@ func TestReadRejects(t *testing.T) {
 	})
 }
 
+func TestReadInvalidFile(t *testing.T) {
+	// The header of a format 0 file: one track, 96 ticks per quarter note.
+	const header = "4D546864 00000006 0000 0001 0060"
+	tests := []struct {
+		name, data string
+		want       error
+	}{
+		{"no data", "", errNoHeader},
+		{"an AIFF sound", "464F524D 00000006 41494646 0000", errNoHeader},
+		{"a header too short", "4D546864 00000004 0000 0001", errNoHeader},
+		{"an unknown format", "4D546864 00000006 0003 0000 0060", ErrInvalidFile},
+		{"a track missing", header, errEndOfData},
+		{"a track cut short", header + "4D54726B 00000008 00903C40", errEndOfData},
+		{"an event cut short", header + "4D54726B 00000003 00903C", errEndOfData},
+		{"a key above 127", header + "4D54726B 00000008 0090C840 6080C840", score.ErrInvalidNote},
+		{"a text of 4 GB", header + "4D54726B 00000008 00FF01 8FFFFFFF7F", errLongNumber},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := Read(bytes.NewReader(fromHex(t, tt.data)))
+			if !errors.Is(err, ErrInvalidFile) || !errors.Is(err, tt.want) {
+				t.Errorf("Read() error = %v, want %v: %v", err, ErrInvalidFile, tt.want)
+			}
+		})
+	}
+}
+
+func TestReadTooLarge(t *testing.T) {
+	// A file of exactly 16 MB is read, but this one holds no MIDI.
+	for size, want := range map[int]error{maxFileSize: errNoHeader, maxFileSize + 1: ErrTooLarge} {
+		if _, err := Read(bytes.NewReader(make([]byte, size))); !errors.Is(err, want) {
+			t.Errorf("Read() of %d bytes, error = %v, want %v", size, err, want)
+		}
+	}
+}
+
+func TestSplit(t *testing.T) {
+	data := fromHex(t, "4D546864 00000008 0002 0002 0060 FFFF"+ // two bytes more than we know
+		"4D54726B 00000001 0A"+ // the first track
+		"58595A57 00000001 0B"+ // a chunk of an unknown kind
+		"4D54726B 00000001 0C"+ // the second track
+		"0D") // data after the last track
+	division, tracks, err := split(data)
+	if got := fmt.Sprintf("%d %X", division, tracks); got != "96 [0A 0C]" || err != nil {
+		t.Errorf("split() = %s, %v, want 96 [0A 0C], nil", got, err)
+	}
+}
+
 // FuzzRead feeds Read broken and hostile files. Read may refuse a file,
 // but it must not panic, and the windows of a score it accepts must fit
 // in memory or be refused with score.ErrTooManyWindows.
@@ -174,9 +216,6 @@ func FuzzRead(f *testing.F) {
 	f.Add(file(f, smf.SMPTE25(40), note))
 	f.Add([]byte("MThd"))
 	f.Fuzz(func(t *testing.T, data []byte) {
-		if longNumber(data) {
-			t.Skip("gomidi allocates any length a long number claims")
-		}
 		s, err := Read(bytes.NewReader(data))
 		if err != nil {
 			return
@@ -185,45 +224,4 @@ func FuzzRead(f *testing.F) {
 			t.Errorf("Windows() error = %v", err)
 		}
 	})
-}
-
-// longNumber reports whether data holds three bytes in a row with the
-// top bit set, the start of a variable-length number longer than three
-// bytes. gomidi v2.3.24 reads such a number without the four-byte limit
-// of the format and allocates the length it claims before it reads the
-// data: a 32-byte file asks for almost 4 GB. Shorter numbers claim less
-// than 2 MB.
-func longNumber(data []byte) bool {
-	run := 0
-	for _, b := range data {
-		if b&0x80 == 0 {
-			run = 0
-			continue
-		}
-		run++
-		if run == 3 {
-			return true
-		}
-	}
-	return false
-}
-
-func TestLongNumber(t *testing.T) {
-	tests := []struct {
-		name string
-		data []byte
-		want bool
-	}{
-		{"two bytes", []byte{0x83, 0x60}, false},
-		{"three bytes, the longest allowed", []byte{0xFF, 0xFF, 0x7F}, false},
-		{"four bytes", []byte{0x00, 0xFF, 0xFF, 0xFF, 0x7F}, true},
-		{"top bits apart", []byte{0x90, 0x3C, 0x80, 0x80, 0x00, 0xFF}, false},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			if got := longNumber(tt.data); got != tt.want {
-				t.Errorf("longNumber(% X) = %v, want %v", tt.data, got, tt.want)
-			}
-		})
-	}
 }
