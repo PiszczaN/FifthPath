@@ -7,7 +7,6 @@
 package main
 
 import (
-	"bufio"
 	"errors"
 	"flag"
 	"fmt"
@@ -114,7 +113,7 @@ func analyzeFile(path string, opts analysis.Options) (analysis.Result, error) {
 		return analysis.Result{}, err
 	}
 	defer f.Close() //nolint:errcheck // the file is only read, so closing it cannot lose data
-	s, err := midi.Read(bufio.NewReader(f))
+	s, err := midi.Read(f)
 	if err != nil {
 		return analysis.Result{}, fmt.Errorf("read %s: %w", path, err)
 	}
