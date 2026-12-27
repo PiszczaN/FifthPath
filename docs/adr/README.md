@@ -10,6 +10,7 @@ The records use [MADR 4.0.0](https://adr.github.io/madr/): the minimal template 
 | [0001](0001-use-biome-for-the-frontend.md) | Use Biome to lint and format the frontend   | Accepted    |
 | [0002](0002-keep-generated-files-out-of-git.md) | Keep generated files out of Git| Accepted|
 | [0003](0003-release-with-release-please.md)| Release with release-please and the default `GITHUB_TOKEN` | Accepted|
+| [0004](0004-read-midi-files-with-our-own-parser.md) | Read MIDI files with our own parser | Accepted |
 
 ## Adding a record
 
