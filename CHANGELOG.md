@@ -1,5 +1,63 @@
 # Changelog
 
+## [0.2.0](https://github.com/PiszczaN/FifthPath/compare/v0.1.0...v0.2.0) (2026-12-27)
+
+
+### Features
+
+* **analysis:** analyze a score end to end ([a40926c](https://github.com/PiszczaN/FifthPath/commit/a40926c562c3f0f49c4ac30e5347abe6c1bb5ef0))
+* **cli:** add a command-line analyzer ([84460f0](https://github.com/PiszczaN/FifthPath/commit/84460f0ba68a4d4a8e46fb96430dc508ef4eedcd))
+* **fifths:** build a trajectory and its center ([d98a7e4](https://github.com/PiszczaN/FifthPath/commit/d98a7e4dca4e9c39699bbac88852552463fca567))
+* **fifths:** compute the four mode coefficients ([b7c7a2e](https://github.com/PiszczaN/FifthPath/commit/b7c7a2eeaec87f418cefacb6d37478302d9a8d82))
+* **fifths:** compute the signature of fifths of a window ([8392fd1](https://github.com/PiszczaN/FifthPath/commit/8392fd1fcd1c17c1bd38f9ab177cabc7b9dc5d20))
+* **fifths:** decide the mode from the coefficients ([7790b87](https://github.com/PiszczaN/FifthPath/commit/7790b87f6cb57e943e65b7b65f1ce6d94b08dfcf))
+* **fifths:** find the main directed axis and the key pair ([6ef2c82](https://github.com/PiszczaN/FifthPath/commit/6ef2c8207a995aae4e15094f1fe25c6951b09fbd))
+* **fifths:** measure angles from the mode axis and count quadrants ([34fed6a](https://github.com/PiszczaN/FifthPath/commit/34fed6a1b80ff57cc7ac50ad021291a887d3349d))
+* **fifths:** model pitch classes on the circle of fifths ([73fc00f](https://github.com/PiszczaN/FifthPath/commit/73fc00f69c7cac4548707fcb9ea91840a1f718d8))
+* **midi:** read chunks and variable-length numbers ([d7f2b5a](https://github.com/PiszczaN/FifthPath/commit/d7f2b5ad9bd452c9f257bffc5124985b114886d7))
+* **midi:** read standard MIDI files into a score ([af617c4](https://github.com/PiszczaN/FifthPath/commit/af617c47482bda2282c551aa00b5233def268ec5))
+* **midi:** read the events of a track ([6ec877d](https://github.com/PiszczaN/FifthPath/commit/6ec877d89d35e4f799a47fb2b4bfeb6243e5efcd))
+* **score:** cut a score into windows and count pitch classes ([72bbc63](https://github.com/PiszczaN/FifthPath/commit/72bbc63c4253cd2827510dbf993391dd6934ec82))
+* **score:** model notes and ticks without MIDI ([862f52d](https://github.com/PiszczaN/FifthPath/commit/862f52d960e95b7ff054531213767909da94bf09))
+
+
+### Bug Fixes
+
+* **midi:** parse MIDI files without gomidi ([84a34f2](https://github.com/PiszczaN/FifthPath/commit/84a34f2f260c8597bdcf2eb78df49e0612115e76))
+* **score:** limit the number of windows ([8d88ef2](https://github.com/PiszczaN/FifthPath/commit/8d88ef24515bbc4f2ac08655f391936080e96af4))
+
+
+### Documentation
+
+* **cli:** fix the key pair in the README example ([b96db94](https://github.com/PiszczaN/FifthPath/commit/b96db94384a857d65ec5785ea581489d31a003c8))
+* describe the algorithm and the architecture ([55adeb2](https://github.com/PiszczaN/FifthPath/commit/55adeb281c846b329e300464136c7d1687468a2e))
+* fix a typo in the MIDI parser record ([cee4886](https://github.com/PiszczaN/FifthPath/commit/cee4886aac800ea4c27c649160d00bbdbdbaecbd))
+* fix typos in the algorithm and architecture pages ([09193b5](https://github.com/PiszczaN/FifthPath/commit/09193b5ea00d7d452b6b6843c4a9882efba58a6a))
+* record why we parse MIDI files ourselves ([ada6989](https://github.com/PiszczaN/FifthPath/commit/ada698922f47e7af3b8c9177807d69de77b98d3b))
+
+
+### Tests
+
+* **fifths:** check the sum of the four coefficients ([aeaf08e](https://github.com/PiszczaN/FifthPath/commit/aeaf08ea0bdb8a31e19683fe1c0f491b31cf8919))
+* **fifths:** prove transposition invariance across all twelve keys ([23c28d8](https://github.com/PiszczaN/FifthPath/commit/23c28d820f184f27a49de1e017c1e7a801ef13fd))
+* **fifths:** stop a case without an axis and fix typos ([0ed1f6b](https://github.com/PiszczaN/FifthPath/commit/0ed1f6bf67855b9a5be52b2016f1a70c9570e7e8))
+* **midi:** fuzz the reader with malformed input ([8e5909c](https://github.com/PiszczaN/FifthPath/commit/8e5909cf54cd53ce1fc7260f91c720838f098800))
+* **midi:** print the error when a chunk test fails ([62a3630](https://github.com/PiszczaN/FifthPath/commit/62a363052ee15ab415ecaca6d0d926455ec2b32a))
+
+
+### Build System
+
+* **deps-dev:** bump the frontend group in /frontend with 4 updates ([4a5c166](https://github.com/PiszczaN/FifthPath/commit/4a5c16609901d3c2e07efe04a78a8209379af39e))
+* **deps-dev:** bump the frontend group in /frontend with 8 updates ([a4c9e72](https://github.com/PiszczaN/FifthPath/commit/a4c9e72e724c0e60d5d8fcdb31127eb68e8adc14))
+* **deps:** remove gomidi ([4f4d90f](https://github.com/PiszczaN/FifthPath/commit/4f4d90fad0dc1dc0b8946287534ff204098c7d4d))
+
+
+### Continuous Integration
+
+* build the macOS app on an Intel runner ([4925820](https://github.com/PiszczaN/FifthPath/commit/492582044ffb706ad973482283fb60602b8714c3))
+* **deps:** bump actions/setup-node ([21a2266](https://github.com/PiszczaN/FifthPath/commit/21a22669d1a149e975ed77f788d877a2a6bbb66d))
+* raise the build time limit to 30 minutes ([aea169e](https://github.com/PiszczaN/FifthPath/commit/aea169ef3eca2cba97a44aef2e502fc9a0cee75d))
+
 ## 0.1.0 (2026-11-28)
 
 
