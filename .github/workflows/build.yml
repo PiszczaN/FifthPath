@@ -27,10 +27,13 @@ jobs:
             task: build
             app: fifthpath.exe
           - platform: macos-arm64
-            runner: macos-26
+            # GitHub has too few Apple Silicon Macs and cancels the jobs that get
+            # none (actions/runner-images#15291). An Intel Mac can build the arm64
+            # app too.
+            runner: macos-26-intel
             # A macOS app is a .app bundle: the package task builds it and
             # signs it ad hoc.
-            task: package
+            task: package ARCH=arm64
             app: fifthpath.app
           - platform: linux-amd64
             runner: ubuntu-26.04
@@ -47,6 +50,12 @@ jobs:
 
       - name: Build the app
         run: task ${{ matrix.task }}
+
+      # Without ARCH the Intel Mac would build an Intel app, and the job would
+      # still be green.
+      - name: Check that the macOS app is for Apple Silicon
+        if: runner.os == 'macOS'
+        run: go version -m bin/fifthpath.app/Contents/MacOS/fifthpath | grep GOARCH=arm64
 
       # The zip that upload-artifact makes drops the executable bit, which the
       # Linux binary and the binary inside the .app need; a tarball keeps it.
