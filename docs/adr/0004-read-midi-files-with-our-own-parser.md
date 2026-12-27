@@ -8,7 +8,7 @@ date: 2026-12-23
 ## Context and Problem Statement
 
 The app opens files from anywhere, so a MIDI file can be damaged or hostile.
-Our first reader used gomidi 2.3.24, the usual Go library fo MIDI, and tests with such files showed three problems:
+Our first reader used gomidi 2.3.24, the usual Go library for MIDI, and tests with such files showed three problems:
 
 * it reserves the memory that a length in the file claims, so a file of 32 bytes asks for almost 4 GB;
 * it fills an event that is cut short with zeros and accepts a file with missing tracks, without an error;
