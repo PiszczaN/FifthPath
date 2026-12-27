@@ -5,11 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
-	"strings"
 	"testing"
-
-	gomidi "gitlab.com/gomidi/midi/v2"
-	"gitlab.com/gomidi/midi/v2/smf"
 
 	"github.com/PiszczaN/FifthPath/internal/fifths"
 	"github.com/PiszczaN/FifthPath/internal/score"
@@ -17,15 +13,6 @@ import (
 
 // q is a quarter note in the test files: 96 ticks, which is 60 in hex.
 const q = 96
-
-// on starts key on channel; off ends it.
-func on(channel, key uint8) smf.Message {
-	return smf.Message(gomidi.NoteOn(channel, key, 100))
-}
-
-func off(channel, key uint8) smf.Message {
-	return smf.Message(gomidi.NoteOff(channel, key))
-}
 
 func TestTrackNotes(t *testing.T) {
 	// The events of a track are written as delta, status, key and velocity.
@@ -90,70 +77,54 @@ func TestTrackNotes(t *testing.T) {
 	}
 }
 
-// file writes a standard MIDI file with the given time format and tracks.
-func file(tb testing.TB, format smf.TimeFormat, tracks ...smf.Track) []byte {
-	tb.Helper()
-	s := smf.New()
-	s.TimeFormat = format
-	for _, track := range tracks {
-		track.Close(0)
-		if err := s.Add(track); err != nil {
-			tb.Fatal(err)
-		}
-	}
-	data, err := s.Bytes()
-	if err != nil {
-		tb.Fatal(err)
-	}
-	return data
-}
+// The MIDI  specification prints the same music as two files: in format 0,
+// with everything in one track, and in format 1, with the tempo and each
+// of the three channels in a track of its own.
+const (
+	exampleFormat0 = "4D546864 00000006 0000 0001 0060" +
+		"4D54726B 0000003B" +
+		"00 FF580404021808  00 FF510307A120" + // time signature and tempo
+		"00 C005  00 C12E  00 C246" + // instruments
+		"00 923060  00 3C60" + // two Cs start
+		"60 914340" + // a G joins them after a quarter note
+		"60 904C20" + // and an E after one more
+		"8140 823040  00 3C40  00 814340  00 804C40" + // all four end
+		"00 FF2F00"
+	exampleFormat1 = "4D546864 00000006 0001 0004 0060" +
+		"4D54726B 00000014  00 FF580404021808  00 FF510307A120  8300 FF2F00" + // the tempo
+		"4D54726B 00000010  00 C005  8140 904C20  8140 4C00  00 FF2F00" + // the E
+		"4D54726B 0000000F  00 C12E  60 914340  8220 4300  00 FF2F00" + // the G
+		"4D54726B 00000015  00 C246  00 923060  00 3C60  8300 3000  00 3C00  00 FF2F00" // the Cs
+)
 
 func TestRead(t *testing.T) {
-	// C sounds for two quarter notes, G joins in for the second one.
-	data := file(t, smf.MetricTicks(q),
-		smf.Track{{Delta: 0, Message: on(0, 60)}, {Delta: 2 * q, Message: off(0, 60)}},
-		smf.Track{{Delta: q, Message: on(0, 67)}, {Delta: q, Message: off(0, 67)}},
-	)
-	s, err := Read(bytes.NewReader(data))
-	if err != nil {
-		t.Fatal(err)
+	want := [][fifths.NumPitchClasses]int{
+		{fifths.C: 2},
+		{fifths.C: 2, fifths.G: 1},
+		{fifths.C: 2, fifths.G: 1, fifths.E: 1},
+		{fifths.C: 2, fifths.G: 1, fifths.E: 1},
 	}
-	got, err := s.Windows(score.Quarter)
-	if err != nil {
-		t.Fatal(err)
-	}
-	want := [][fifths.NumPitchClasses]int{{fifths.C: 1}, {fifths.C: 1, fifths.G: 1}}
-	if !slices.Equal(got, want) {
-		t.Errorf("Windows() = %v, want %v", got, want)
-	}
-}
-
-func TestReadRejects(t *testing.T) {
-	note := smf.Track{{Delta: 0, Message: on(0, 60)}, {Delta: q, Message: off(0, 60)}}
-	zero := file(t, smf.MetricTicks(q), note)
-	zero[12], zero[13] = 0, 0 // the division in the header: resolution 0
 	tests := []struct {
-		name string
-		data []byte
-		want error
+		name, data string
 	}{
-		{"SMPTE timing", file(t, smf.SMPTE25(40), note), ErrTimeCode},
-		{"resolution 0", zero, score.ErrInvalidResolution},
+		{"format 0", exampleFormat0},
+		{"format 1", exampleFormat1},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if _, err := Read(bytes.NewReader(tt.data)); !errors.Is(err, tt.want) {
-				t.Errorf("Read() error = %v, want %v", err, tt.want)
+			s, err := Read(bytes.NewReader(fromHex(t, tt.data)))
+			if err != nil {
+				t.Fatal(err)
+			}
+			got, err := s.Windows(score.Quarter)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !slices.Equal(got, want) {
+				t.Errorf("Windows() = %v, want %v", got, want)
 			}
 		})
 	}
-	t.Run("not a MIDI file", func(t *testing.T) {
-		for _, text := range []string{"", "MThd", "not a MIDI file"} {
-			if _, err := Read(strings.NewReader(text)); err == nil {
-				t.Errorf("Read(%q) error = nil, want an error", text)
-			}
-		}
-	})
 }
 
 func TestReadInvalidFile(t *testing.T) {
@@ -167,6 +138,7 @@ func TestReadInvalidFile(t *testing.T) {
 		{"an AIFF sound", "464F524D 00000006 41494646 0000", errNoHeader},
 		{"a header too short", "4D546864 00000004 0000 0001", errNoHeader},
 		{"an unknown format", "4D546864 00000006 0003 0000 0060", ErrInvalidFile},
+		{"a resolution of 0", "4D546864 00000006 0000 0000 0000", score.ErrInvalidResolution},
 		{"a track missing", header, errEndOfData},
 		{"a track cut short", header + "4D54726B 00000008 00903C40", errEndOfData},
 		{"an event cut short", header + "4D54726B 00000003 00903C", errEndOfData},
@@ -180,6 +152,14 @@ func TestReadInvalidFile(t *testing.T) {
 				t.Errorf("Read() error = %v, want %v: %v", err, ErrInvalidFile, tt.want)
 			}
 		})
+	}
+}
+
+func TestReadTimeCode(t *testing.T) {
+	// E7 28 as the division: 25 frames a second, 40 ticks in each.
+	data := fromHex(t, "4D546864 00000006 0000 0000 E728")
+	if _, err := Read(bytes.NewReader(data)); !errors.Is(err, ErrTimeCode) {
+		t.Errorf("Read() error = %v, want %v", err, ErrTimeCode)
 	}
 }
 
@@ -208,13 +188,16 @@ func TestSplit(t *testing.T) {
 // but it must not panic, and the windows of a score it accepts must fit
 // in memory or be refused with score.ErrTooManyWindows.
 func FuzzRead(f *testing.F) {
-	note := smf.Track{{Delta: 0, Message: on(0, 60)}, {Delta: q, Message: off(0, 60)}}
-	// At resolution 1 this note lasts over two million quarter notes.
-	long := smf.Track{{Delta: 0, Message: on(0, 60)}, {Delta: 1<<21 - 1, Message: off(0, 60)}}
-	f.Add(file(f, smf.MetricTicks(q), note, note))
-	f.Add(file(f, smf.MetricTicks(1), long))
-	f.Add(file(f, smf.SMPTE25(40), note))
-	f.Add([]byte("MThd"))
+	seeds := []string{
+		exampleFormat0,
+		exampleFormat1,
+		// At resolution 1 this note lasts over two million quarter notes.
+		"4D546864 00000006 0000 0001 0001  4D54726B 0000000A  00 903C40  FFFF7F 803C40",
+		"4D546864 00000006 0000 0000 E728", // SMPTE timing
+	}
+	for _, seed := range seeds {
+		f.Add(fromHex(f, seed))
+	}
 	f.Fuzz(func(t *testing.T, data []byte) {
 		s, err := Read(bytes.NewReader(data))
 		if err != nil {

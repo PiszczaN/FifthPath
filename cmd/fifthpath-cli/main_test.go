@@ -6,34 +6,20 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-
-	gomidi "gitlab.com/gomidi/midi/v2"
-	"gitlab.com/gomidi/midi/v2/smf"
 )
 
 // cadence writes a MIDI file of three chords, a quarter note each: C major,
 // G major and C major again. It returns the path of the file.
 func cadence(t *testing.T) string {
 	t.Helper()
-	var track smf.Track
-	for _, chord := range [][]uint8{{60, 64, 67}, {55, 59, 62}, {60, 64, 67}} {
-		for _, key := range chord {
-			track.Add(0, gomidi.NoteOn(0, key, 100))
-		}
-		track.Add(480, gomidi.NoteOff(0, chord[0]))
-		for _, key := range chord[1:] {
-			track.Add(0, gomidi.NoteOff(0, key))
-		}
-	}
-	track.Close(0)
-	s := smf.New()
-	s.TimeFormat = smf.MetricTicks(480)
-	if err := s.Add(track); err != nil {
-		t.Fatal(err)
-	}
-	data, err := s.Bytes()
-	if err != nil {
-		t.Fatal(err)
+	data := []byte("MThd\x00\x00\x00\x06\x00\x00\x00\x01\x00\x60" + // 96 ticks per quarter note
+		"MTrk\x00\x00\x00\x48") // one track of 72 bytes
+	for _, chord := range [][3]byte{{60, 64, 67}, {55, 59, 62}, {60, 64, 67}} {
+		// An event is a delta time, a status, a key and a velocity. The first
+		// three start the notes, the others end them after 96 ticks.
+		data = append(data,
+			0, 0x90, chord[0], 64, 0, 0x90, chord[1], 64, 0, 0x90, chord[2], 64,
+			96, 0x80, chord[0], 64, 0, 0x80, chord[1], 64, 0, 0x80, chord[2], 64)
 	}
 	path := filepath.Join(t.TempDir(), "cadence.mid")
 	if err := os.WriteFile(path, data, 0o600); err != nil {

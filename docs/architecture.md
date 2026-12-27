@@ -24,15 +24,16 @@ The command-line tool in `cmd/fifthpath-cli` imports all four: it reads a file w
 
 ## Reading MIDI files
 
-`midi.Read` reads the events of a file with [gomidi](https://gitlab.com/gomidi/midi) and pairs them into notes:
+`midi.Read` cuts a file into tracks, reads the events of each track and pairs them into notes:
 
 - All tracks start at tick 0, also in a format 2 file, whose tracks are independent patterns.
 - Notes on channel 10, the drum channel of General MIDI, are skipped: their keys choose drums, not pitches.
 - A note that ends where it starts is skipped, because it never sounds.
 - A key struck again while it still sounds gives two notes, and its first release ends the earlier one.
 - A note that still sounds at the end of its track ends there.
+- Chunks of unknown kinds and data after the last track are skipped.
 - A file timed in SMPTE frames gives `ErrTimeCode`.
-  `Read` checks the header first, because gomidi v2.3.24 panics on such a file.
+- A file with a fault, such as a track cut short, gives `ErrInvalidFile` with the cause inside.
 - Tempo, time signature, velocity and instruments are not read: windows are note values, so the analysis needs none of them.
 
 ## Limits for broken files
@@ -40,6 +41,7 @@ The command-line tool in `cmd/fifthpath-cli` imports all four: it reads a file w
 `score.Windows` refuses a score that needs more than `MaxWindows` windows (`1 << 18`, eighth notes for over 36 hours at 60 quarter notes a minute) with `ErrTooManyWindows`.
 Without the limit, a broken file of 62 bytes asked for about 200 GB, and a Go program that runs out of memory stops with a fatal error that `recover` cannot catch.
 
-gomidi has a known risk: it reads a variable-length number without the four-byte limit of the format and allocates the length it claims before it reads the data.
-A 32-byte file makes it ask for almost 4 GB.
-`FuzzRead` skips inputs with such numbers, and our own reader will replace gomidi.
+`midi.Read` refuses a file over 16 MB with `ErrTooLarge`.
+It compares every length in the file with the bytes that are left, so a false length costs no memory.
+
+`FuzzRead` feeds both functions with broken files.
