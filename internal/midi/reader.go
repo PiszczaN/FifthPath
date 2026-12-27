@@ -1,28 +1,39 @@
 package midi
 
 import (
-	"bytes"
 	"encoding/binary"
 	"errors"
 	"fmt"
 	"io"
 	"slices"
 
-	"gitlab.com/gomidi/midi/v2/smf"
-
 	"github.com/PiszczaN/FifthPath/internal/score"
 )
+
+// ErrInvalidFile is the error that Read wraps when the data is not a whole
+// MIDI file.
+var ErrInvalidFile = errors.New("invalid MIDI file")
 
 // ErrTimeCode is the error that Read returns for a file timed in SMPTE
 // frames: its ticks are fractions of a second, not of a quarter note.
 var ErrTimeCode = errors.New("time code timing is not supported")
 
-// A standard MIDI file starts with a 14-byte header. Its last two bytes,
-// the division, give the time format: with the top bit clear, the other
-// 15 bits are ticks per quarter note; with it set, the file is timed in
-// SMPTE frames.
+// ErrTooLarge is the error that Read returns for a file over 16 MB.
+var ErrTooLarge = errors.New("files over 16 MB are not supported")
+
+// maxFileSize is 16 MB, fat above any real piece. It keeps a wrong file,
+// such as a film, out of memory.
+const maxFileSize = 16 << 20
+
+var errNoHeader = errors.New("it does not start with a MIDI header")
+
+// The header of a file holds three 16-bit numbers: the format, which is 0,
+// 1 or 2, the number of tracks and the division. With the top bit of the
+// division clear, the other 15 bits are ticks per quarter note; with it
+// set, the file is timed in SMPTE frames.
 const (
-	headerSize   = 14
+	headerSize   = 6
+	maxFormat    = 2
 	timeCodeFlag = 0x8000
 )
 
@@ -34,26 +45,60 @@ const drumChannel = 9
 // with the resolution of the file. All tracks start at tick 0. Notes on the
 // drum channel are skipped, and so are notes that end where they start.
 func Read(r io.Reader) (score.Score, error) {
-	// The time format is checked before gomidi reads the file: gomidi
-	// v2.3.24 panics on SMPTE timing, and MetricTicks.Resolution turns a
-	// resolution of 0 into 960.
-	header := make([]byte, headerSize)
-	if _, err := io.ReadFull(r, header); err != nil {
-		return score.Score{}, fmt.Errorf("read MIDI header: %w", err)
+	// One byte over the limit is enough to know that the file is too large.
+	data, err := io.ReadAll(io.LimitReader(r, maxFileSize+1))
+	if err != nil {
+		return score.Score{}, err
 	}
-	division := binary.BigEndian.Uint16(header[headerSize-2:])
+	if len(data) > maxFileSize {
+		return score.Score{}, ErrTooLarge
+	}
+	division, tracks, err := split(data)
+	if err != nil {
+		return score.Score{}, fmt.Errorf("%w: %w", ErrInvalidFile, err)
+	}
 	if division&timeCodeFlag != 0 {
 		return score.Score{}, ErrTimeCode
 	}
-	file, err := smf.ReadFrom(io.MultiReader(bytes.NewReader(header), r))
-	if err != nil {
-		return score.Score{}, fmt.Errorf("read MIDI file: %w", err)
-	}
 	var notes []score.Note
-	for _, track := range file.Tracks {
-		notes = append(notes, trackNotes(track)...)
+	for i, track := range tracks {
+		found, err := trackNotes(track)
+		if err != nil {
+			return score.Score{}, fmt.Errorf("%w: track %d: %w", ErrInvalidFile, i+1, err)
+		}
+		notes = append(notes, found...)
 	}
-	return score.New(score.Tick(division), notes)
+	s, err := score.New(score.Tick(division), notes)
+	if err != nil {
+		return score.Score{}, fmt.Errorf("%w: %w", ErrInvalidFile, err)
+	}
+	return s, nil
+}
+
+// split returns the division of a file and the data of its tracks. Chunks
+// of other kinds may stand between the tracks and are skipped.
+func split(file []byte) (division uint16, tracks [][]byte, err error) {
+	c := cursor{rest: file}
+	kind, header, err := c.chunk()
+	if err != nil || kind != "MThd" || len(header) < headerSize {
+		return 0, nil, errNoHeader
+	}
+	format := binary.BigEndian.Uint16(header)
+	count := binary.BigEndian.Uint16(header[2:])
+	division = binary.BigEndian.Uint16(header[4:])
+	if format > maxFormat {
+		return 0, nil, fmt.Errorf("unknown format %d", format)
+	}
+	for len(tracks) < int(count) {
+		kind, data, err := c.chunk()
+		if err != nil {
+			return 0, nil, fmt.Errorf("track %d: %w", len(tracks)+1, err)
+		}
+		if kind == "MTrk" {
+			tracks = append(tracks, data)
+		}
+	}
+	return division, tracks, nil
 }
 
 // sounding is a note that has started and not yet ended.
@@ -66,21 +111,24 @@ type sounding struct {
 // struck again while it still sounds gives two notes, and its first
 // release ends the earlier one. Notes that still sound at the end of the
 // track end there.
-func trackNotes(track smf.Track) []score.Note {
+func trackNotes(track []byte) ([]score.Note, error) {
 	var notes []score.Note
 	var open []sounding
 	var now score.Tick
-	for _, ev := range track {
-		now += score.Tick(ev.Delta)
-		var channel, key, velocity uint8
+	c := cursor{rest: track}
+	for len(c.rest) > 0 {
+		ev, err := c.event()
+		if err != nil {
+			return nil, err
+		}
+		now += ev.delta
+		channel := ev.status & 0x0F
 		switch {
-		case ev.Message.GetNoteStart(&channel, &key, &velocity):
-			if channel != drumChannel {
-				open = append(open, sounding{channel: channel, key: key, start: now})
-			}
-		case ev.Message.GetNoteEnd(&channel, &key):
+		case ev.startsNote() && channel != drumChannel:
+			open = append(open, sounding{channel: channel, key: ev.data[0], start: now})
+		case ev.endsNote():
 			i := slices.IndexFunc(open, func(s sounding) bool {
-				return s.channel == channel && s.key == key
+				return s.channel == channel && s.key == ev.data[0]
 			})
 			if i >= 0 {
 				notes = appendNote(notes, open[i], now)
@@ -91,7 +139,7 @@ func trackNotes(track smf.Track) []score.Note {
 	for _, s := range open {
 		notes = appendNote(notes, s, now)
 	}
-	return notes
+	return notes, nil
 }
 
 // appendNote ends s at end and appends it to notes, unless the note ends
