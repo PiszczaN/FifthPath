@@ -24,6 +24,8 @@ The command-line tool in `cmd/fifthpath-cli` imports all four: it reads a file w
 
 ## Reading MIDI files
 
+The parser is our own, for the reasons in [ADR 0004](adr/0004-read-midi-files-with-our-own-parser.md).
+
 `midi.Read` cuts a file into tracks, reads the events of each track and pairs them into notes:
 
 - All tracks start at tick 0, also in a format 2 file, whose tracks are independent patterns.
