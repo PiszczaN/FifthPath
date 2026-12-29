@@ -2,7 +2,7 @@ module github.com/PiszczaN/FifthPath
 
 go 1.27.0
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 require github.com/wailsapp/wails/v3 v3.1.0
 
