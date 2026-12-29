@@ -19,13 +19,18 @@ The steps, the code that runs each one and the choices that the paper leaves ope
 
 ## Command line
 
-A command-line tool analyzes a MIDI file without the app. Run it from the repository root:
+A command-line tool analyzes a MIDI file without the app. With [Go](https://go.dev/dl/) installed, this builds and runs the latest release:
 
 ```sh
-go run ./cmd/fifthpath-cli -window quarter path/to/piece.mid
+go install github.com/PiszczaN/FifthPath/cmd/fifthpath-cli@latest
+fifthpath-cli -window quarter path/to/piece.mid
 ```
 
+Go puts the program into `~/go/bin` by default; that folder has to be on your `PATH`.
+
 With `-key Eb` it analyzes against the key pair Eb/c instead of finding the pair from the notes; `-h` lists the options.
+
+In a clone, use `go run ./cmd/fifthpath-cli` from the repository root instead: it runs the code you have checked out.
 
 ## Development
 
