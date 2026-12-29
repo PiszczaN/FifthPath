@@ -36,7 +36,7 @@ In a clone, use `go run ./cmd/fifthpath-cli` from the repository root instead: i
 
 You need:
 
-* [Go](https://go.dev/dl/) 1.27.4 or newer;
+* [Go](https://go.dev/dl/) 1.27.5 or newer;
 * [Node.js](https://nodejs.org/) 26 and [pnpm](https://pnpm.io/installation) 12;
 * [Task](https://taskfile.dev/docs/installation) 3;
 * the Wails CLI, golangci-lint and lefthook, built with your Go:
