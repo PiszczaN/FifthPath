@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.2.1](https://github.com/PiszczaN/FifthPath/compare/v0.2.0...v0.2.1) (2026-12-29)
+
+
+### Documentation
+
+* explain how to install the command-line tool ([20f1591](https://github.com/PiszczaN/FifthPath/commit/20f15918282e7216c7aaee2990d2e5f0d0960439))
+
+
+### Build System
+
+* bump golangci-lint to 2.16.0 ([1766e61](https://github.com/PiszczaN/FifthPath/commit/1766e61a8d02bfc9c236c0a33d4a5a16374d1032))
+* **deps-dev:** bump the frontend group across 1 directory with 6 updates ([2813068](https://github.com/PiszczaN/FifthPath/commit/281306882bf881dd3e0c6107799c314171eb1b04))
+* **deps-dev:** bump vite in /frontend in the frontend group ([4d1a11b](https://github.com/PiszczaN/FifthPath/commit/4d1a11b580bae64c2680e11c6cf70e6dd487037a))
+* **go:** suggest toolchain 1.27.5 ([fc3648a](https://github.com/PiszczaN/FifthPath/commit/fc3648a0fa0b8d9d2db5f2de8e005c69347aaf6f))
+
+
+### Continuous Integration
+
+* **deps:** bump golangci/golangci-lint-action from 9.3.0 to 10.0.0 ([f7b3779](https://github.com/PiszczaN/FifthPath/commit/f7b37799ab659f662569178bf3cfa871c0557057))
+* **deps:** bump googleapis/release-please-action ([132a737](https://github.com/PiszczaN/FifthPath/commit/132a73726ca48f79314bca0f084c936892dd5e77))
+* take the release-please schema from its main branch ([4177b8c](https://github.com/PiszczaN/FifthPath/commit/4177b8cb3ca8ebc58115c26238b050e104eaffef))
+
 ## [0.2.0](https://github.com/PiszczaN/FifthPath/compare/v0.1.0...v0.2.0) (2026-12-27)
 
 
