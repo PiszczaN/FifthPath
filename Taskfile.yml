@@ -10,7 +10,7 @@ vars:
   # tasks below dispatch to the matching platform Taskfile via this variable.
   GOOS: '{{.GOOS | default OS}}'
   # Every machine and CI use this golangci-lint release, so lint results agree.
-  GOLANGCI_LINT_VERSION: 2.15.0
+  GOLANGCI_LINT_VERSION: 2.16.0
 
 includes:
   common: ./build/Taskfile.yml

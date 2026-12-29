@@ -43,7 +43,7 @@ You need:
 
   ```sh
   go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
-  go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
+  go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0
   go install github.com/evilmartians/lefthook/v2@v2.2.2
   ```
 
